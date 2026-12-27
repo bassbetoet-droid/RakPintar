@@ -1,0 +1,9 @@
+# Build output
+*.exe
+*.o
+*.obj
+
+# Runtime data (dibuat ulang otomatis oleh program: seed 5 buku contoh)
+data_rak.txt
+data_pinjam.txt
+data_antrean.txt
