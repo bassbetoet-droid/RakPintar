@@ -20,15 +20,15 @@ Buku yang dikembalikan tidak lagi diletakkan sembarangan — buku selalu masuk k
 
 | Menu | Fitur | Konsep yang dipakai |
 |------|-------|---------------------|
-| 1 | Lihat Rak Buku (termasuk slot kosong) | Array statis, perulangan |
-| 2 | Cari Buku dengan *trace* langkah demi langkah | Binary Search |
+| 1 | Lihat Rak Buku sebagai rak kotak **2 tingkat × 5 kolom** (termasuk slot kosong) | Array statis, perulangan, fungsi bantu tampilan (`rataTengah`, `bungkus2Baris`) |
+| 2 | Cari Buku dengan *trace* posisi **Baris–Kolom** rak langkah demi langkah | Binary Search, `formatPosisiRak` |
 | 3 | Pinjam Buku (rak bergeser ke kiri) + masuk antrean bila buku sedang dipinjam | Shift Left, `queue` FIFO |
 | 4 | Kembalikan Buku (langsung ke pengantre terdepan, atau disisipkan tersusun ke rak) | Queue FIFO, Insertion |
 | 5 | Laporan & Antrean (pinjaman aktif, antrean, sisa slot) | `vector`, `struct` |
 | 6 | Tambah Buku Baru (tervalidasi, langsung masuk posisi terurut) | Percabangan, insertion |
 | 7 | Keluar (semua data disimpan) | File handling (`fstream`) |
 
-Setiap operasi penting menampilkan **trace** (langkah geser kiri/kanan, iterasi `kiri–tengah–kanan` pada binary search) agar cara kerja algoritmanya mudah dijelaskan saat presentasi.
+Menu **Lihat Rak** menampilkan rak sebagai kotak-kotak ASCII (`+`, `-`, `|`) **2 tingkat × 5 kolom** (total 10 slot) persis seperti rak perpustakaan fisik: judul panjang dibungkus maks. 2 baris (dipotong `...` bila lebih), teks diratakan di tengah, dan di bawah kotak tercetak daftar semua buku terisi. Setiap operasi penting juga menampilkan **trace** (langkah geser kiri/kanan, serta langkah `Cek Baris X, Kolom Y -> cari ke kiri/kanan/cocok!` pada binary search) agar cara kerja algoritmanya mudah dijelaskan saat presentasi.
 
 ## Topik C++ yang Diterapkan
 
@@ -36,7 +36,7 @@ Setiap operasi penting menampilkan **trace** (langkah geser kiri/kanan, iterasi 
 - Percabangan (`switch-case` menu, `if-else` validasi)
 - Perulangan (`do-while` menu, `for`/`while` pergeseran dan pencarian)
 - Array statis, `vector`, `queue`, dan `struct` (`Buku`, `Rak`, `Pinjaman`, `AntreanBuku`)
-- Fungsi modular (`keLower`, `trim`, `bacaAngka`, `bacaTeks`, `binarySearchTrace`, `pinjamBuku`, `kembalikanBuku`, `muatData`, `simpanData`, dll.)
+- Fungsi modular (`keLower`, `trim`, `bacaAngka`, `bacaTeks`, `formatPosisiRak`, `rataTengah`, `bungkus2Baris`, `binarySearchTrace`, `pinjamBuku`, `kembalikanBuku`, `muatData`, `simpanData`, dll.)
 - File handling (`fstream`) — simpan/muat rak, pinjaman aktif, dan antrean
 
 ## Cara Menjalankan
@@ -98,11 +98,34 @@ Rancangan lengkap (struktur data, alur tiap menu, format file, pembagian tugas, 
   6. Tambah Buku Baru
   7. Keluar
 ------------------------------------
+  Pilih menu (1-7): 1
+=== ISI RAK BUKU ===
+  Tingkat 1 (slot 1-5):
+  +------------------+------------------+------------------+------------------+------------------+
+  |  B01|Algoritma   |  B02|Basis Data  |  B03|C++ Dasar   | B04|Pemrograman  |B05|Struktur Data |
+  |      Dasar       |                  |                  |       C++        |                  |
+  +------------------+------------------+------------------+------------------+------------------+
+  Tingkat 2 (slot 6-10):
+  +------------------+------------------+------------------+------------------+------------------+
+  |     (kosong)     |     (kosong)     |     (kosong)     |     (kosong)     |     (kosong)     |
+  |                  |                  |                  |                  |                  |
+  +------------------+------------------+------------------+------------------+------------------+
+
+  Daftar buku di rak:
+  B01|Algoritma Dasar
+  B02|Basis Data
+  B03|C++ Dasar
+  B04|Pemrograman C++
+  B05|Struktur Data
+  Terisi: 5/10
+
   Pilih menu (1-7): 2
 --- CARI BUKU (Binary Search) ---
   Judul yang dicari: Basis Data
-  Iter 1 | kiri=0 | tengah=2 ("C++ Dasar") | kanan=4 | "basis data" < "c++ dasar" -> ke kiri
-  Iter 2 | kiri=0 | tengah=0 ("Algoritma Dasar") | kanan=1 | "basis data" > "algoritma dasar" -> ke kanan
-  Iter 3 | kiri=1 | tengah=1 ("Basis Data") | kanan=1 | cocok -> DITEMUKAN
-  Hasil: DITEMUKAN di slot 2 -> B02 | Basis Data
+Mencari: "Basis Data"
+  Cek Baris 1, Kolom 3 ("C++ Dasar") -> cari ke kiri
+  Cek Baris 1, Kolom 1 ("Algoritma Dasar") -> cari ke kanan
+  Cek Baris 1, Kolom 2 ("Basis Data") -> cocok!
+Hasil: Buku "Basis Data" ditemukan di Baris 1, Kolom 2 (slot 2) dalam 3 langkah.
+  Detail: B02 | Basis Data
 ```

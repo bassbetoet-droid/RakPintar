@@ -182,41 +182,53 @@ void seedDataAwal(Rak &rak);
 // BAGIAN ANWAR: Algoritma Inti Rak (Binary Search, Shift, Insertion)
 // ------------------------------------------------------------
 
-// Binary search pada rak yang sudah terurut + trace tiap iterasi.
+// Ubah indeks slot rak (0-based) menjadi posisi pada rak 2 baris x 5 kolom.
+// Contoh: idx 0 -> "Baris 1, Kolom 1", idx 6 -> "Baris 2, Kolom 2".
+string formatPosisiRak(int idx, int kolomPerBaris = 5) {
+    if (kolomPerBaris <= 0) kolomPerBaris = 5;
+    int baris = (idx / kolomPerBaris) + 1;
+    int kolom = (idx % kolomPerBaris) + 1;
+    return "Baris " + to_string(baris) + ", Kolom " + to_string(kolom);
+}
+
+// Binary search pada rak yang sudah terurut + trace tiap iterasi
+// mengikuti susunan rak 2 baris x 5 kolom (sama seperti tampilRak()).
 // Return: indeks buku ditemukan, atau -1 bila tidak ada.
 int binarySearchTrace(const Rak &rak, const string &judul) {
     string key = judulKey(judul);
+    string judulTampil = trim(judul);
     int kiri = 0;
     int kanan = rak.jumlah - 1;
-    int iterasi = 1;
+    int langkah = 0;
 
-    cout << "  Mencari \"" << trim(judul) << "\" ...\n";
+    cout << "Mencari: \"" << judulTampil << "\"\n";
     if (rak.jumlah == 0) {
-        cout << "  (Rak kosong, tidak ada yang dicari)\n";
+        cout << "Hasil: Buku \"" << judulTampil << "\" tidak ditemukan di rak.\n";
         return -1;
     }
 
     while (kiri <= kanan) {
         int tengah = (kiri + kanan) / 2;
         string keyTengah = judulKey(rak.data[tengah].judul);
+        ++langkah;
 
-        cout << "  Iter " << iterasi++
-             << " | kiri=" << kiri
-             << " | tengah=" << tengah << " (\"" << rak.data[tengah].judul << "\")"
-             << " | kanan=" << kanan;
+        cout << "  Cek " << formatPosisiRak(tengah) << " (\"" << rak.data[tengah].judul << "\")";
 
         if (key == keyTengah) {
-            cout << " | cocok -> DITEMUKAN\n";
+            cout << " -> cocok!\n";
+            cout << "Hasil: Buku \"" << judulTampil << "\" ditemukan di "
+                 << formatPosisiRak(tengah) << " (slot " << (tengah + 1)
+                 << ") dalam " << langkah << " langkah.\n";
             return tengah;
         } else if (key < keyTengah) {
-            cout << " | \"" << key << "\" < \"" << keyTengah << "\" -> ke kiri\n";
+            cout << " -> cari ke kiri\n";
             kanan = tengah - 1;
         } else {
-            cout << " | \"" << key << "\" > \"" << keyTengah << "\" -> ke kanan\n";
+            cout << " -> cari ke kanan\n";
             kiri = tengah + 1;
         }
     }
-    cout << "  -> TIDAK DITEMUKAN\n";
+    cout << "Hasil: Buku \"" << judulTampil << "\" tidak ditemukan di rak.\n";
     return -1;
 }
 
@@ -327,14 +339,98 @@ int cariAntrean(const vector<AntreanBuku> &daftar, const string &keyJudul) {
 // (Handler pinjam/kembali/laporan di bagian Julia di bawah)
 // ------------------------------------------------------------
 
-void tampilRak(const Rak &rak) {
-    cout << "\n=== ISI RAK BUKU ===\n";
-    for (int i = 0; i < KAPASITAS; ++i) {
-        cout << "  [" << setw(2) << (i + 1) << "] ";
-        if (i < rak.jumlah) {
-            cout << rak.data[i].id << " | " << rak.data[i].judul << "\n";
+// Ratakan teks di tengah secara horizontal dalam lebar tertentu.
+// Bila teks lebih panjang dari lebar, teks dipotong sampai muat.
+string rataTengah(const string &teks, int lebar) {
+    if (lebar <= 0) return "";
+    if (static_cast<int>(teks.size()) >= lebar) return teks.substr(0, static_cast<size_t>(lebar));
+    int sisa = lebar - static_cast<int>(teks.size());
+    int kiri = sisa / 2;
+    int kanan = sisa - kiri;
+    return string(static_cast<size_t>(kiri), ' ') + teks + string(static_cast<size_t>(kanan), ' ');
+}
+
+// Bungkus teks menjadi maksimal 2 baris selebar 'lebar' karakter.
+// - Pemotongan diutamakan pada batas kata (spasi); kata yang lebih
+//   panjang dari lebar tetap dipotong per karakter agar tidak merusak kotak.
+// - Bila teks masih bersisa setelah 2 baris, baris ke-2 dipotong
+//   dan diakhiri "..." (dijamin tidak melebihi lebar).
+vector<string> bungkus2Baris(const string &teks, int lebar) {
+    vector<string> semuaBaris;
+    string sisa = trim(teks);
+    if (sisa.empty() || lebar <= 0) return {""};
+
+    while (static_cast<int>(sisa.size()) > lebar) {
+        size_t pos = sisa.rfind(' ', static_cast<size_t>(lebar));
+        if (pos == string::npos || pos == 0) {
+            // Tidak ada batas kata: potong keras tepat 'lebar' karakter.
+            semuaBaris.push_back(sisa.substr(0, static_cast<size_t>(lebar)));
+            sisa = trim(sisa.substr(static_cast<size_t>(lebar)));
         } else {
-            cout << "(kosong)\n";
+            semuaBaris.push_back(sisa.substr(0, pos));
+            sisa = trim(sisa.substr(pos + 1));
+        }
+        if (semuaBaris.size() > 2) break; // cukup tahu teks terlalu panjang
+    }
+    if (!sisa.empty() && semuaBaris.size() <= 2) semuaBaris.push_back(sisa);
+
+    if (semuaBaris.size() <= 2) return semuaBaris;
+
+    // Lebih dari 2 baris: pertahankan baris 1, potong baris 2 + "...".
+    string baris2 = semuaBaris[1];
+    if (static_cast<int>(baris2.size()) + 3 > lebar) {
+        size_t potong = lebar >= 3 ? static_cast<size_t>(lebar - 3) : 0;
+        baris2 = trim(baris2.substr(0, potong)) + "...";
+    } else {
+        baris2 += "...";
+    }
+    return {semuaBaris[0], baris2};
+}
+
+// Tampilan rak 2 tingkat x 5 kotak (total 10 slot) memakai garis ASCII
+// (+, -, |) agar aman di PowerShell Windows. Setiap kotak berisi
+// "ID|Judul" (atau "(kosong)") yang dibungkus maks. 2 baris dan
+// diratakan di tengah. Di bawah kotak ditampilkan daftar buku terisi.
+void tampilRak(const Rak &rak) {
+    const int LEBAR_ISI_KOTAK = 18; // lebar teks di dalam satu kotak
+    const int KOLOM = 5;            // 5 kotak per tingkat, 2 tingkat
+    const int BARIS_TEKS = 2;       // maks. 2 baris teks per kotak
+
+    auto garisKotak = [&]() {
+        cout << "  +";
+        for (int k = 0; k < KOLOM; ++k) {
+            cout << string(static_cast<size_t>(LEBAR_ISI_KOTAK), '-') << "+";
+        }
+        cout << "\n";
+    };
+
+    cout << "\n=== ISI RAK BUKU ===\n";
+    for (int tingkat = 0; tingkat < 2; ++tingkat) {
+        cout << "  Tingkat " << (tingkat + 1) << " (slot "
+             << (tingkat * KOLOM + 1) << "-" << (tingkat * KOLOM + KOLOM) << "):\n";
+        garisKotak();
+        for (int b = 0; b < BARIS_TEKS; ++b) {
+            cout << "  |";
+            for (int k = 0; k < KOLOM; ++k) {
+                int idx = tingkat * KOLOM + k;
+                string isi = (idx < rak.jumlah)
+                                 ? (rak.data[idx].id + "|" + rak.data[idx].judul)
+                                 : string("(kosong)");
+                vector<string> barisn = bungkus2Baris(isi, LEBAR_ISI_KOTAK);
+                string teks = (static_cast<size_t>(b) < barisn.size()) ? barisn[static_cast<size_t>(b)] : "";
+                cout << rataTengah(teks, LEBAR_ISI_KOTAK) << "|";
+            }
+            cout << "\n";
+        }
+        garisKotak();
+    }
+
+    cout << "\n  Daftar buku di rak:\n";
+    if (rak.jumlah == 0) {
+        cout << "  (tidak ada buku)\n";
+    } else {
+        for (int i = 0; i < rak.jumlah; ++i) {
+            cout << "  " << rak.data[i].id << "|" << rak.data[i].judul << "\n";
         }
     }
     cout << "  Terisi: " << rak.jumlah << "/" << KAPASITAS << "\n";
@@ -345,10 +441,9 @@ void cariBuku(const Rak &rak) {
     string judul = bacaTeks("  Judul yang dicari: ");
     int idx = binarySearchTrace(rak, judul);
     if (idx != -1) {
-        cout << "  Hasil: DITEMUKAN di slot " << (idx + 1)
-             << " -> " << rak.data[idx].id << " | " << rak.data[idx].judul << "\n";
-    } else {
-        cout << "  Hasil: Buku \"" << judul << "\" tidak ada di rak.\n";
+        // Baris "Hasil: ..." sudah dicetak binarySearchTrace();
+        // di sini cukup tampilkan detail ID buku yang ditemukan.
+        cout << "  Detail: " << rak.data[idx].id << " | " << rak.data[idx].judul << "\n";
     }
 }
 
