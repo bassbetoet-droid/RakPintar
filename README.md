@@ -8,7 +8,7 @@ Buku yang dikembalikan tidak lagi diletakkan sembarangan — buku selalu masuk k
 
 | Nama  | NIM        | Peran |
 |-------|------------|-------|
-| Azril | 2655201006 | Struktur data, `main` + menu, utilitas input (`bacaAngka`, `bacaTeks`, `keLower`, `trim`), integrasi akhir |
+| Azril | _          | Struktur data, `main` + menu, utilitas input (`bacaAngka`, `bacaTeks`, `keLower`, `trim`), integrasi akhir |
 | Anwar | —          | Binary search + trace, shift left, insertion |
 | Julia | —          | Pinjam/kembalikan buku, antrean FIFO, laporan, file handling |
 
