@@ -3,7 +3,7 @@
 **Mata Kuliah:** Fundamental Programming (C++)  
 **Program Studi:** S1 Ilmu Komputer — UNU Blitar  
 **Anggota Kelompok:**
-1. **Azril** (NIM: `2655201006`)
+1. **Azril** 
 2. **Anwar**
 3. **Julia**
 
